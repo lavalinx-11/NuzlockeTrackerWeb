@@ -15,7 +15,7 @@ public static class CharacterData
         new Character("Kizaru","One Piece", 9, CharacterTier.S),
         new Character("Akainu","One Piece", 10, CharacterTier.S),
         new Character("Usopp","One Piece", 11, CharacterTier.S),
-        new Character("Crocodile","One Piece", 12, CharacterTier.TakeOver),
+        new Character("Crocodile","One Piece", 12, CharacterTier.Z),
         new Character("Enel","One Piece", 13, CharacterTier.Z),
         new Character("Jinbei","One Piece", 14, CharacterTier.Unrestricted),
         new Character("Big Mom","One Piece", 15, CharacterTier.Unrestricted),
@@ -38,7 +38,7 @@ public static class CharacterData
         new Character("Frieza","Dragon Ball", 32, CharacterTier.Unrestricted),
         new Character("Pui Pui","Dragon Ball", 33, CharacterTier.S),
         new Character("Perfect Cell","Dragon Ball", 34, CharacterTier.S),
-        new Character("Super Goku","Dragon Ball", 35, CharacterTier.S),
+        new Character("Super Goku","Dragon Ball", 35, CharacterTier.Unrestricted),
         new Character("Super Vegeta","Dragon Ball", 36, CharacterTier.S),
         new Character("Gogeta","Dragon Ball", 37, CharacterTier.S),
         new Character("Bardock","Dragon Ball", 38, CharacterTier.Z),
@@ -173,7 +173,7 @@ public static class CharacterData
         new Character("Super Dummy","Prestige", 167, CharacterTier.Unrestricted),
         new Character("Mr Satan","Prestige", 168, CharacterTier.Unrestricted),
         new Character("Shadow Dio","Prestige", 169, CharacterTier.Unrestricted),
-        new Character("Mr President","Prestige", 170, CharacterTier.Z),
+        new Character("Mr President","Prestige", 170, CharacterTier.Unrestricted),
         new Character("Kirito","SAO", 171, CharacterTier.Unrestricted),
         new Character("Asuna","SAO", 172, CharacterTier.S),
         new Character("Sinon","SAO", 173, CharacterTier.S),
@@ -215,7 +215,8 @@ public static class CharacterData
         new Character("Vergilius","Project Moon", 209, CharacterTier.Z),
         new Character("Inosuke","Demon Slayer", 210, CharacterTier.Z),
         new Character("Hit","Dragon Ball", 211, CharacterTier.TakeOver),
-        new Character("GT Goku","Dragon Ball", 210, CharacterTier.TakeOver),
+        new Character("GT Goku","Dragon Ball", 212, CharacterTier.TakeOver),
+        new Character("Jotaro [LEGACY]","Jojo", 212, CharacterTier.TakeOver),
 
 
     };
