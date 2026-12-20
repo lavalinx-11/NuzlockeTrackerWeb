@@ -709,10 +709,12 @@
         {
             maxSTiers = 0; // The player who picked Takeover gets 0 S-Tiers
         }
+        
         else if (teamHasTakeOver)
         {
             maxSTiers = 2; // Teammates of the Takeover player get 2 S-Tiers
         }
+        
         else if (currentZTiers > 0)
         {
             maxSTiers = 3; // Players with a Z-Tier get 3 S-Tiers
@@ -803,9 +805,10 @@
         {
             maxSTiers = 2; // Teammates of the Takeover player get 2 S-Tiers
         }
+        
         else if (currentZTiers > 0)
         {
-            maxSTiers = 2; // Players with a Z-Tier get 2 S-Tiers
+            maxSTiers = 3; // Players with a Z-Tier get 2 S-Tiers
         }
 
         if (currentSTiers >= maxSTiers && choosingSTier)
@@ -815,7 +818,7 @@
             return;
         }
 
-        if (currentSTiers >= 3 && choosingZTier)
+        if (currentSTiers >= 4 && choosingZTier)
         {
             errorMessage = "You Cannot Pick A Z-Tier Character With 3 S-Tiers On Your Team!";
             matchSession.Notify();
