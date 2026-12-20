@@ -112,7 +112,7 @@ public static class CharacterData
         new Character("Ghiacchio","Jojo", 106, CharacterTier.S),
         new Character("Okuyasu","Jojo", 107, CharacterTier.S),
         new Character("Kars","Jojo", 108, CharacterTier.Unrestricted),
-        new Character("Weather Report","Jojo", 109, CharacterTier.Z),
+        new Character("Weather Report","Jojo", 109, CharacterTier.TakeOver),
         new Character("Risotto","Jojo", 110, CharacterTier.Unrestricted),
         new Character("Speedwagon","Jojo", 111, CharacterTier.Unrestricted),
         new Character("Dio","Jojo", 112, CharacterTier.S),
@@ -217,7 +217,5 @@ public static class CharacterData
         new Character("Hit","Dragon Ball", 211, CharacterTier.TakeOver),
         new Character("GT Goku","Dragon Ball", 212, CharacterTier.TakeOver),
         new Character("Jotaro [LEGACY]","Jojo", 213, CharacterTier.S),
-
-
     };
 }
