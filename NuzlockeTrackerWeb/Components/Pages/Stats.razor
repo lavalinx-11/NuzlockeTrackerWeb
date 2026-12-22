@@ -621,7 +621,7 @@
         
         var matchesFromDatabase = await db.Matches
             .OrderByDescending(m => m.Id)
-            .Take(100) 
+            .Take(50000) 
             .ToListAsync();
 
         historicalMatches = matchesFromDatabase;
