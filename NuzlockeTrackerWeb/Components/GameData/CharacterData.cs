@@ -143,7 +143,7 @@ public static class CharacterData
         new Character("Lemillion","MHA", 137, CharacterTier.S),
         new Character("Tokoyami","MHA", 138, CharacterTier.Unrestricted),
         new Character("Vigilante Deku","MHA", 139, CharacterTier.Unrestricted),
-        new Character("Shirou","Fate", 140, CharacterTier.S),
+        new Character("Shirou","Fate", 140, CharacterTier.Z),
         new Character("Saber","Fate", 141, CharacterTier.Unrestricted),
         new Character("Gilgamesh","Fate", 142, CharacterTier.S),
         new Character("Kiritsugu","Fate", 143, CharacterTier.Z),
