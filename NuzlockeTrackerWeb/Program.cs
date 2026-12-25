@@ -79,6 +79,9 @@ using (var scope = app.Services.CreateScope())
         {
             Console.WriteLine("Running EnsureCreated...");
             db.Database.Migrate();
+            db.Database.ExecuteSqlRaw("CREATE TABLE IF NOT EXISTS tier_votes (character_id int NOT NULL, voter text NOT NULL, tier int NOT NULL, PRIMARY KEY (character_id, voter))");
+            db.Database.ExecuteSqlRaw("CREATE TABLE IF NOT EXISTS tier_changes (character_id int PRIMARY KEY, tier int NOT NULL)");
+            TierVoting.Apply(db.TierChanges.AsNoTracking().ToList());
             
             using var command = db.Database.GetDbConnection().CreateCommand();
             command.CommandText = "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public';";

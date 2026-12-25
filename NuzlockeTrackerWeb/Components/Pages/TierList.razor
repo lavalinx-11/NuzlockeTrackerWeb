@@ -1,0 +1,103 @@
+@page "/Tiers"
+@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
+@using NuzlockeTrackerWeb.Data
+@using NuzlockeTrackerWeb.Components.GameData
+@inject IDbContextFactory<AppDbContext> DbFactory
+
+<div class="container py-4 text-light">
+    <h1 class="display-5 text-center">Tier list</h1>
+    <p class="text-center">A character moves when one tier has at least @TierVoting.VotesNeeded votes and leads the others. A @TierVoting.TieVotes-@TierVoting.TieVotes tie is settled by a coin flip. Click a character to see stats and vote.</p>
+    <input class="form-control mb-3" placeholder="Your name (needed to vote)" @bind="voter" />
+    <p class="text-warning" role="status">@message</p>
+
+    @if (selected != null)
+    {
+        var s = Stats(selected.Name);
+        <div class="card bg-dark text-light p-3 mb-4">
+            <h4>@selected.Name <small class="text-white-50">@selected.Series</small></h4>
+            <p>Picked @s.Picks times, @s.Wins wins, @(s.Picks == 0 ? 0 : 100 * s.Wins / s.Picks)% win rate, banned in @s.Bans matches</p>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var tier in Enum.GetValues<CharacterTier>())
+                {
+                    <button class="btn btn-outline-info" @onclick="() => Vote(tier)">
+                        @tier (@votes.Count(v => v.CharacterId == selected.ID && v.Tier == tier))
+                    </button>
+                }
+            </div>
+        </div>
+    }
+
+    @foreach (var tier in Enum.GetValues<CharacterTier>())
+    {
+        <div class="card bg-dark p-3 mb-3">
+            <h5 class="text-warning">@tier</h5>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var c in CharacterData.MasterList.Where(c => c.Tier == tier).OrderBy(c => c.Name))
+                {
+                    <button class="btn btn-sm btn-outline-light" @onclick="() => selected = c">@c.Name</button>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<TierVote> votes = new();
+    private List<MatchResult> matches = new();
+    private Character? selected;
+    private string voter = "", message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            using var db = await DbFactory.CreateDbContextAsync();
+            matches = await db.Matches.AsNoTracking().ToListAsync();
+            votes = await db.TierVotes.AsNoTracking().ToListAsync();
+        }
+        catch (Exception) { message = "Couldn't load votes. Check the database connection."; }
+    }
+
+    private (int Picks, int Wins, int Bans) Stats(string name)
+    {
+        int picks = 0, wins = 0, bans = 0;
+        foreach (var m in matches)
+        {
+            if (m.Team1Roster?.Contains(name) == true) { picks++; if (m.WinningTeamSide == 1) wins++; }
+            if (m.Team2Roster?.Contains(name) == true) { picks++; if (m.WinningTeamSide == 2) wins++; }
+            if (m.BanList?.Contains(name) == true) bans++;
+        }
+        return (picks, wins, bans);
+    }
+
+    private async Task Vote(CharacterTier tier)
+    {
+        var name = voter.Trim().ToLowerInvariant();
+        if (selected == null) return;
+        if (name == "") { message = "Enter your name first."; return; }
+        try
+        {
+            using var db = await DbFactory.CreateDbContextAsync();
+            var vote = await db.TierVotes.FindAsync(selected.ID, name);
+            if (vote == null) db.TierVotes.Add(new TierVote { CharacterId = selected.ID, Voter = name, Tier = tier });
+            else vote.Tier = tier;
+            await db.SaveChangesAsync();
+            var cast = await db.TierVotes.Where(v => v.CharacterId == selected.ID).ToListAsync();
+            var result = TierVoting.Result(cast);
+            message = $"Vote saved: {selected.Name} to {tier}.";
+            if (result is CharacterTier won)
+            {
+                var change = await db.TierChanges.FindAsync(selected.ID);
+                if (change == null) db.TierChanges.Add(new TierChange { CharacterId = selected.ID, Tier = won });
+                else change.Tier = won;
+                db.TierVotes.RemoveRange(cast); // counter starts again at zero
+                await db.SaveChangesAsync();
+                selected.Tier = won;
+                message = $"Vote passed: {selected.Name} is now {won}. The counter has reset.";
+            }
+            votes = await db.TierVotes.AsNoTracking().ToListAsync();
+        }
+        catch (Exception) { message = "Your vote wasn't saved. Try again."; }
+    }
+}
