@@ -136,6 +136,7 @@
                 @if (isSpinning)
                 {
                     <div class="p-4 border border-warning rounded bg-black">
+                        <div class="gift" style="--open:1.5s" aria-hidden="true"><span class="lid"></span><span class="box"></span></div>
                         <h2 class="text-warning slot-machine">@randomNameDisplay</h2>
                         <p class="text-white-50">RANDOMIZING TEAMS...</p>
                     </div>
@@ -187,7 +188,7 @@
         @* --- Bans Button --- *@
 
         <div class="text-center mb-3">
-            <button class="btn btn-sm btn-outline-danger" @onclick="() => showBans = !showBans">Bans
+            <button class="btn btn-sm btn-outline-danger" @onclick="() => showBans = !showBans">🎅 Naughty list
                 (@matchSession.CurrentBans.Count)
             </button>
             @if (showBans)
@@ -615,6 +616,8 @@
             matchSession.Notify();
             await Task.Delay(50);
         }
+
+        await Task.Delay(700); // let the gift open
 
         // Randomizes Players And Puts Them In A New List
         List<Player> shuffled = matchSession.UnassignedPlayers.OrderBy(_ => rng.Next()).ToList();

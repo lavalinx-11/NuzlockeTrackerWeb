@@ -203,7 +203,7 @@
         </div>
 
         <div class="card bg-dark border-danger shadow">
-            <div class="card-header bg-black text-danger fw-bold">BANNED IN THIS GAME</div>
+            <div class="card-header bg-black text-danger fw-bold">🎅 THE NAUGHTY LIST</div>
             <div class="card-body">
                 <div class="d-flex flex-wrap gap-2 justify-content-center">
                     @foreach(var ban in selectedMatch.BanList.OrderBy(x => x)) {
@@ -237,6 +237,7 @@
         <div class="mt-5 text-center">
             @if (isSpinning) {
             <div class="p-4 border border-warning rounded bg-black reveal-card">
+                <div class="gift" style="--open:2s" aria-hidden="true"><span class="lid"></span><span class="box"></span></div>
                 <h2 class="text-warning slot-machine">@randomNameDisplay</h2>
                 <p class="text-white-50">SHUFFLING TEAMS...</p>
             </div>
@@ -266,7 +267,7 @@
 
     <div class="text-center mb-3">
         <button class="btn btn-sm @(showBans ? "btn-danger" : "btn-outline-danger") shadow-sm" @onclick="() => showBans = !showBans">
-            @(showBans ? "Hide" : "View") Banned Characters (@CurrentBans.Count)
+            @(showBans ? "Hide" : "View") Naughty list (@CurrentBans.Count)
         </button>
 
         @if (showBans) {
@@ -337,7 +338,7 @@
                     @onclick="() => SelectCharacter(charItem)"
                     disabled="@(alreadyTaken || isBanned)">
                 <div class="fw-bold @(isBanned ? "text-decoration-line-through text-danger" : "")">@charItem.Name</div>
-                <small class="@(isBanned ? "text-danger" : "text-white-50")">@(isBanned ? "BANNED" : charItem.Series)</small>
+                <small class="@(isBanned ? "text-danger" : "text-white-50")">@(isBanned ? "NAUGHTY" : charItem.Series)</small>
             </button>
             }
         </div>
@@ -565,6 +566,7 @@ if (valid.Count < (playersPerTeam * 2)) { errorMessage = "Fill all names."; retu
 isSpinning = true;
 var rng = new Random();
 for (int i = 0; i < 20; i++) { randomNameDisplay = valid[rng.Next(valid.Count)].Name; StateHasChanged(); await Task.Delay(100); }
+    await Task.Delay(700); // let the gift open
 var shuffled = valid.OrderBy(x => rng.Next()).ToList();
 Team1 = shuffled.Take(playersPerTeam).ToList();
 Team2 = shuffled.Skip(playersPerTeam).ToList();
