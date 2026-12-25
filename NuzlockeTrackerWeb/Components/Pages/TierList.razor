@@ -4,12 +4,42 @@
 @using NuzlockeTrackerWeb.Data
 @using NuzlockeTrackerWeb.Components.GameData
 @inject IDbContextFactory<AppDbContext> DbFactory
+@implements IDisposable
+
+<style>
+    .tier-TakeOver { border: 2px solid #ff00ff !important; background: linear-gradient(90deg, #f004, #ff04, #0f04, #0ff4, #f0f4, #f004) 0 0 / 200% 100% !important; animation: tier-rainbow 3s linear infinite; box-shadow: 0 0 10px #ff00ff66; }
+    .tier-Z { border: 2px solid #ffc107 !important; background: #ffc10726 !important; box-shadow: 0 0 10px #ffc10766; }
+    .tier-S { border: 2px solid #e2e6ea !important; background: #e2e6ea1a !important; box-shadow: 0 0 10px #e2e6ea55; }
+    @@keyframes tier-rainbow { to { background-position: 200% 0; } }
+    @@media (prefers-reduced-motion: reduce) { .tier-TakeOver { animation: none; } }
+</style>
 
 <div class="container py-4 text-light">
     <h1 class="display-5 text-center">Tier list</h1>
     <p class="text-center">A character moves when one tier has at least @TierVoting.VotesNeeded votes and leads the others. A @TierVoting.TieVotes-@TierVoting.TieVotes tie is settled by a coin flip. Click a character to see stats and vote.</p>
     <input class="form-control mb-3" placeholder="Your name (needed to vote)" @bind="voter" />
     <p class="text-warning" role="status">@message</p>
+
+    <div class="row g-3">
+    <aside class="col-lg-3 order-lg-2">
+        <div class="card bg-dark text-light p-3 sticky-lg-top" style="top:4.5rem; max-height:75vh; overflow-y:auto">
+            <h5>🗳️ Voting now</h5>
+            @foreach (var open in votes.GroupBy(v => v.CharacterId))
+            {
+                var c = CharacterData.MasterList.FirstOrDefault(x => x.ID == open.Key);
+                if (c == null) continue;
+                <button class="btn btn-sm text-light text-start mb-2 tier-@c.Tier" @onclick="() => selected = c">
+                    <strong>@c.Name</strong><br />
+                    @string.Join(", ", open.GroupBy(v => v.Tier).Select(g => $"{g.Key} {g.Count()}"))
+                </button>
+            }
+            @if (!votes.Any())
+            {
+                <p class="mb-0 text-white-50">No open votes. Click a character to start one.</p>
+            }
+        </div>
+    </aside>
+    <div class="col-lg-9 order-lg-1">
 
     @if (selected != null)
     {
@@ -35,11 +65,13 @@
             <div class="d-flex flex-wrap gap-2">
                 @foreach (var c in CharacterData.MasterList.Where(c => c.Tier == tier).OrderBy(c => c.Name))
                 {
-                    <button class="btn btn-sm btn-outline-light" @onclick="() => selected = c">@c.Name</button>
+                    <button class="btn btn-sm text-light border-secondary tier-@c.Tier" @onclick="() => selected = c">@c.Name</button>
                 }
             </div>
         </div>
     }
+    </div>
+    </div>
 </div>
 
 @code {
@@ -48,7 +80,20 @@
     private Character? selected;
     private string voter = "", message = "";
 
-    protected override async Task OnInitializedAsync()
+    private Timer? refresh;
+
+    // Picks up friends' votes every few seconds
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+            refresh = new Timer(_ => InvokeAsync(async () => { await Load(); StateHasChanged(); }), null, 5000, 5000);
+    }
+
+    public void Dispose() => refresh?.Dispose();
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
     {
         try
         {
