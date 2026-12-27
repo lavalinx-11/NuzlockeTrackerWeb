@@ -464,7 +464,7 @@
     // Perma Bans
     private readonly List<string> staticBans =
     [
-        "Denji", "Achilles", "Yuji", "Guts", "Baam", "Doflamingo", "Hit", "GT Goku", "Yonko Luffy", "Buggy"
+        "Denji", "Achilles", "Yuji", "Doflamingo", "Hit", "GT Goku", "Yonko Luffy", "Buggy"
     ];
 
     // Rotating bans
@@ -481,7 +481,8 @@
         "Choso", "Nanami", "Jogo", "Endeavor", "Saber", "Gilgamesh", "Kiritsugu", "Lancer", "Mash", "Illya", "Pucci",
         "Gray", "Natsu", "Aki", "Power", "Rengoku", "Kokushibo", "Tanjiro", "Sinon", "Asuna", "Saitama", "Raiden", "Snake", "Ricardo",
         "Roland", "Wano Law", "Gojo", "2B", "Shadow Dummy", "Netero", "Metal Bat", "PTS Zoro", "Todo", "All Might", "Satsuki",
-        "Jonathan", "Kenpachi", "Kisame", "Mahito", "Yuta", "Soulja Boy", "Ragna"
+        "Jonathan", "Kenpachi", "Kisame", "Mahito", "Yuta", "Soulja Boy", "Ragna", "Guts", "Baam", "Deidara", "Shirou",
+        "Iskandar"
     ];
 
     private async Task CreateNewRoom()
@@ -711,7 +712,7 @@
         if (currentZTiers >= 1 && choosingZTier) return true;
 
         // Team constraints for Takeovers
-        if (teamHasZ && choosingTakeOver) return true;
+        //if (teamHasZ && choosingTakeOver) return true;
         if (teamHasTakeOver && choosingTakeOver) return true;
 
         // Cannot pick a Z-Tier if player/team has a Takeover
@@ -782,12 +783,12 @@
             return;
         }
 
-        if (teamHasZ && choosingTakeOver)
+        /*if (teamHasZ && choosingTakeOver)
         {
             errorMessage = "You Cannot Pick A Take Over Character With A Z-Tier On Your Team!";
             matchSession.Notify();
             return;
-        }
+        }*/
 
         if (teamHasTakeOver && choosingTakeOver)
         {
