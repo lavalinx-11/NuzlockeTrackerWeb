@@ -1,0 +1,65 @@
+@using NuzlockeTrackerWeb.Components.GameData
+
+<div class="card bg-dark text-light p-3 sticky-lg-top" style="top:4.5rem">
+    <h5 class="text-warning">🚫 Personal bans</h5>
+    <p class="small">@PerPlayer per player, any time during the draft. Picked characters can't be banned.</p>
+
+    @foreach (var player in Players)
+    {
+        <div class="border-bottom border-secondary py-2" @key="player">
+            <strong>@player.Name</strong> (@player.PersonalBans.Count/@PerPlayer)
+            @foreach (var ban in player.PersonalBans)
+            {
+                <span class="badge bg-danger ms-2">@ban</span>
+            }
+            @if (player.PersonalBans.Count < PerPlayer && CanPick(player))
+            {
+                <input class="form-control form-control-sm mt-2" type="search" aria-label="Search a ban for @player.Name"
+                       placeholder="Search name or series"
+                       value="@search.GetValueOrDefault(player)"
+                       @oninput="e => search[player] = e.Value?.ToString() ?? string.Empty" />
+                @foreach (var c in Matches(player))
+                {
+                    <button class="btn btn-sm btn-outline-light w-100 text-start mt-1" @key="c.Name"
+                            @onclick="() => Ban(player, c.Name)">@c.Name <small class="text-white-50">@c.Series</small></button>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    public const int PerPlayer = 2;
+
+    [Parameter, EditorRequired] public IEnumerable<Player> Players { get; set; } = default!;
+    [Parameter, EditorRequired] public List<string> Banned { get; set; } = default!;
+    [Parameter] public Func<Player, bool> CanPick { get; set; } = _ => true;
+    [Parameter] public EventCallback OnBanned { get; set; }
+
+    private readonly Dictionary<Player, string> search = new();
+
+    // Up to 8 characters that match what's typed and can still be banned
+    private IEnumerable<Character> Matches(Player player)
+    {
+        var text = search.GetValueOrDefault(player)?.Trim();
+        if (string.IsNullOrEmpty(text)) return Enumerable.Empty<Character>();
+        return CharacterData.MasterList
+            .Where(c => !Banned.Contains(c.Name) && !IsTaken(c.Name) &&
+                        (c.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                         c.Series.Contains(text, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(c => c.Name)
+            .Take(8);
+    }
+
+    private bool IsTaken(string name) => Players.Any(p => p.Roster.Any(c => c.Name == name));
+
+    private async Task Ban(Player player, string? name)
+    {
+        // Checked again here in case someone else banned it a moment ago
+        if (string.IsNullOrEmpty(name) || Banned.Contains(name) || IsTaken(name) || player.PersonalBans.Count >= PerPlayer) return;
+        search.Remove(player);
+        player.PersonalBans.Add(name);
+        Banned.Add(name);
+        await OnBanned.InvokeAsync();
+    }
+}

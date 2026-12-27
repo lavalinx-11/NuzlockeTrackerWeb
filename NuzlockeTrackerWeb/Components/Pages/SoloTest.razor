@@ -1,5 +1,6 @@
 ﻿@page "/SoloTest"
 @rendermode InteractiveServer
+@using NuzlockeTrackerWeb.Components
 @using NuzlockeTrackerWeb.Components.GameData
 
 @* DEBUG NAVIGATION *@
@@ -253,7 +254,9 @@
     </div>
     }
     else if (view == "draft") {
-    <div class="alert alert-info text-center shadow-sm border-0 mb-3 py-3">
+    <div class="row g-3">
+<div class="col-lg-9">
+        <div class="alert alert-info text-center shadow-sm border-0 mb-3 py-3">
         <h4 class="mb-0">Current Turn: <span class="fw-bold text-primary">@PickingOrder[currentPickerIndex].Name</span></h4>
         <small class="text-uppercase opacity-75">Picking for Team @PickingOrder[currentPickerIndex].TeamNumber</small>
         <div class="mt-2 text-warning fw-bold small">⚠️ Rule: You can only have 2 of one series on your team.</div>
@@ -343,6 +346,11 @@
             }
         </div>
     </div>
+</div>
+<aside class="col-lg-3 order-first order-lg-last">
+    <PersonalBans Players="PickingOrder.Distinct()" Banned="CurrentBans" OnBanned="StateHasChanged" />
+</aside>
+</div>
     }
     else if (view == "battle") {
     @if (!string.IsNullOrEmpty(rivalryText)) {
@@ -544,6 +552,7 @@ var rng = new Random();
 CurrentBans = new List<string>(StaticBans);
 int banCount = (int)(RotatingPool.Count * 0.28);
 CurrentBans.AddRange(RotatingPool.OrderBy(x => rng.Next()).Take(banCount));
+CurrentBans = CurrentBans.Union(PickingOrder.SelectMany(p => p.PersonalBans)).ToList();
 }
 
 protected override void OnInitialized() => UpdateUnassignedList();
@@ -572,7 +581,7 @@ Team1 = shuffled.Take(playersPerTeam).ToList();
 Team2 = shuffled.Skip(playersPerTeam).ToList();
 PickingOrder = new List<Player>();
 for(int i=0; i<playersPerTeam; i++) { PickingOrder.Add(Team1[i]); PickingOrder.Add(Team2[i]); }
-foreach(var p in PickingOrder) { p.Roster.Clear(); p.TeamNumber = Team1.Contains(p) ? 1 : 2; }
+foreach(var p in PickingOrder) { p.Roster.Clear(); p.PersonalBans.Clear(); p.TeamNumber = Team1.Contains(p) ? 1 : 2; }
 isSpinning = false; view = "draft"; currentPickerIndex = 0;
 }
 
@@ -593,6 +602,7 @@ else if (Team2.All(p => p.IsEliminated)) winningTeamNumber = 1;
 private void ResetGame() { view = "menu"; winningTeamNumber = 0; historyRecorded = false; charIdCounter = 1; selectedMatch = null; statsTab = "players"; }
 
 private void QuickStartDraft() {
+PickingOrder.Clear();
 GenerateBans();
 Team1 = new List<Player>{ new Player{Name="Player 1", TeamNumber=1} };
 Team2 = new List<Player>{ new Player{Name="Player 2", TeamNumber=2} };

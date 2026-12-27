@@ -1,5 +1,6 @@
 ﻿@page "/"
 @rendermode InteractiveServer
+@using NuzlockeTrackerWeb.Components
 @using NuzlockeTrackerWeb.Components.GameData
 @using NuzlockeTrackerWeb.Data
 @using Microsoft.EntityFrameworkCore
@@ -169,6 +170,8 @@
     {
         Player? activePicker = matchSession.PickingOrder.ElementAtOrDefault(matchSession.CurrentPickerIndex);
         bool isMyTurn = activePicker?.ClaimedBySessionId == browserId;
+        <div class="row g-3">
+<div class="col-lg-9">
         <div class="alert alert-info text-center py-3">
             <h4 class="mb-0">Turn: <span class="fw-bold">@(activePicker?.Name ?? "...")</span></h4>
             <small class="text-uppercase">Picking for Team @activePicker?.TeamNumber</small>
@@ -319,6 +322,12 @@
                 }
             </div>
         </div>
+</div>
+<aside class="col-lg-3 order-first order-lg-last">
+    <PersonalBans Players="matchSession.PickingOrder.Distinct()" Banned="matchSession.CurrentBans"
+                      CanPick="p => p.ClaimedBySessionId == browserId" OnBanned="matchSession.Notify" />
+</aside>
+</div>
     }
     @*--- Live Match Tracking (Basically When You See What Characters You And Your Opponent Have And You Kill Them To Win) ---*@
     else if (matchSession.Stage == MatchStage.Game)
@@ -628,12 +637,14 @@
         {
             player.TeamNumber = 1;
             player.Roster.Clear();
+            player.PersonalBans.Clear();
         }
 
         foreach (var player in matchSession.Team2)
         {
             player.TeamNumber = 2;
             player.Roster.Clear();
+            player.PersonalBans.Clear();
         }
 
         // --- SNAKE DRAFT GENERATION LOGIC ---
@@ -931,6 +942,9 @@
         matchSession.CurrentBans = new List<string>(staticBans);
         int banCount = 50;
         matchSession.CurrentBans.AddRange(RotatingPool.OrderBy(_ => rng.Next()).Take(banCount));
+        // A reroll keeps what players already banned
+        matchSession.CurrentBans = matchSession.CurrentBans
+            .Union(matchSession.PickingOrder.SelectMany(p => p.PersonalBans)).ToList();
         matchSession.Notify();
     }
 
