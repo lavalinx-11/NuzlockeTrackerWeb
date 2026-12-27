@@ -217,5 +217,7 @@ public static class CharacterData
         new Character("Hit","Dragon Ball", 211, CharacterTier.TakeOver),
         new Character("GT Goku","Dragon Ball", 212, CharacterTier.TakeOver),
         new Character("Jotaro [LEGACY]","Jojo", 213, CharacterTier.S),
+        new Character("Fujitora","One Piece", 214, CharacterTier.S),
+
     };
 }

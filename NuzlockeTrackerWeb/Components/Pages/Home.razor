@@ -717,7 +717,7 @@
 
         // Cannot pick a Z-Tier if player/team has a Takeover
         if (currentTakeOver > 0 && choosingZTier) return true;
-        if (teamHasTakeOver && choosingZTier) return true;
+        //if (teamHasTakeOver && choosingZTier) return true;
 
         // Adjust max S-Tiers based on current roster composition & team rules
         if (currentTakeOver > 0)
@@ -797,12 +797,12 @@
             return;
         }
 
-        if (teamHasTakeOver && choosingZTier)
+        /*if (teamHasTakeOver && choosingZTier)
         {
             errorMessage = "You Cannot Pick A Z-Tier Character With A Take Over On Your Team!";
             matchSession.Notify();
             return;
-        }
+        }*/
 
         if (currentTakeOver > 0 && choosingZTier)
         {
