@@ -941,7 +941,7 @@
         if (matchSession == null) return;
         var rng = new Random();
         matchSession.CurrentBans = new List<string>(staticBans);
-        int banCount = 50;
+        int banCount = 40;
         matchSession.CurrentBans.AddRange(RotatingPool.OrderBy(_ => rng.Next()).Take(banCount));
         // A reroll keeps what players already banned
         matchSession.CurrentBans = matchSession.CurrentBans
