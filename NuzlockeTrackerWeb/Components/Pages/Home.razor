@@ -715,6 +715,9 @@
 
         if (player.GetSeriesCount(charItem.Series) >= 2) return true;
 
+        // No bans mode has no tier limits
+        if (matchSession.NoBans) return false;
+
         int currentSTiers = player.GetSTiers();
         int currentZTiers = player.GetZTier();
         int currentTakeOver = player.GetTakeOver();
@@ -782,89 +785,93 @@
             return;
         }
 
-        int currentSTiers = player.GetSTiers();
-        int currentZTiers = player.GetZTier();
-        int currentTakeOver = player.GetTakeOver();
-        int maxSTiers = 4; // Default max limit
-
-        bool choosingTakeOver = chosen.Tier == CharacterTier.TakeOver;
-        bool choosingZTier = chosen.Tier == CharacterTier.Z;
-        bool choosingSTier = chosen.Tier == CharacterTier.S;
-
-        var myTeam = player.TeamNumber == 1 ? matchSession.Team1 : matchSession.Team2;
-        bool teamHasZ = myTeam.Any(p => p.Roster.Any(c => c.Tier == CharacterTier.Z));
-        bool teamHasTakeOver = myTeam.Any(p => p.Roster.Any(c => c.Tier == CharacterTier.TakeOver));
-
-        // Z tier per player limit
-        if (currentZTiers >= 1 && choosingZTier)
+        // Tier limits are skipped in no bans mode
+        if (!matchSession.NoBans)
         {
-            errorMessage = "You Cannot Pick More Than 1 Z-Tier Character!";
-            matchSession.Notify();
-            return;
-        }
+            int currentSTiers = player.GetSTiers();
+            int currentZTiers = player.GetZTier();
+            int currentTakeOver = player.GetTakeOver();
+            int maxSTiers = 4; // Default max limit
 
-        /*if (teamHasZ && choosingTakeOver)
-        {
-            errorMessage = "You Cannot Pick A Take Over Character With A Z-Tier On Your Team!";
-            matchSession.Notify();
-            return;
-        }*/
+            bool choosingTakeOver = chosen.Tier == CharacterTier.TakeOver;
+            bool choosingZTier = chosen.Tier == CharacterTier.Z;
+            bool choosingSTier = chosen.Tier == CharacterTier.S;
 
-        if (teamHasTakeOver && choosingTakeOver)
-        {
-            errorMessage = "You Cannot Pick A Take Over Character With A Take Over On Your Team!";
-            matchSession.Notify();
-            return;
-        }
+            var myTeam = player.TeamNumber == 1 ? matchSession.Team1 : matchSession.Team2;
+            bool teamHasZ = myTeam.Any(p => p.Roster.Any(c => c.Tier == CharacterTier.Z));
+            bool teamHasTakeOver = myTeam.Any(p => p.Roster.Any(c => c.Tier == CharacterTier.TakeOver));
 
-        /*if (teamHasTakeOver && choosingZTier)
-        {
-            errorMessage = "You Cannot Pick A Z-Tier Character With A Take Over On Your Team!";
-            matchSession.Notify();
-            return;
-        }*/
+            // Z tier per player limit
+            if (currentZTiers >= 1 && choosingZTier)
+            {
+                errorMessage = "You Cannot Pick More Than 1 Z-Tier Character!";
+                matchSession.Notify();
+                return;
+            }
 
-        if (currentTakeOver > 0 && choosingZTier)
-        {
-            errorMessage = "You Cannot Pick A Z-Tier Character With A Take Over On Your Team!";
-            matchSession.Notify();
-            return;
-        }
+            /*if (teamHasZ && choosingTakeOver)
+            {
+                errorMessage = "You Cannot Pick A Take Over Character With A Z-Tier On Your Team!";
+                matchSession.Notify();
+                return;
+            }*/
 
-        // Set max S-Tiers exactly like IsCharacterRestricted
-        if (currentTakeOver > 0)
-        {
-            maxSTiers = 0; // The player who picked Takeover gets 0 S-Tiers
-        }
-        else if (teamHasTakeOver)
-        {
-            maxSTiers = 3; // Teammates of the Takeover player get 2 S-Tiers
-        }
+            if (teamHasTakeOver && choosingTakeOver)
+            {
+                errorMessage = "You Cannot Pick A Take Over Character With A Take Over On Your Team!";
+                matchSession.Notify();
+                return;
+            }
+
+            /*if (teamHasTakeOver && choosingZTier)
+            {
+                errorMessage = "You Cannot Pick A Z-Tier Character With A Take Over On Your Team!";
+                matchSession.Notify();
+                return;
+            }*/
+
+            if (currentTakeOver > 0 && choosingZTier)
+            {
+                errorMessage = "You Cannot Pick A Z-Tier Character With A Take Over On Your Team!";
+                matchSession.Notify();
+                return;
+            }
+
+            // Set max S-Tiers exactly like IsCharacterRestricted
+            if (currentTakeOver > 0)
+            {
+                maxSTiers = 0; // The player who picked Takeover gets 0 S-Tiers
+            }
+            else if (teamHasTakeOver)
+            {
+                maxSTiers = 3; // Teammates of the Takeover player get 2 S-Tiers
+            }
         
-        else if (currentZTiers > 0)
-        {
-            maxSTiers = 3; // Players with a Z-Tier get 2 S-Tiers
-        }
+            else if (currentZTiers > 0)
+            {
+                maxSTiers = 3; // Players with a Z-Tier get 2 S-Tiers
+            }
 
-        if (currentSTiers >= maxSTiers && choosingSTier)
-        {
-            errorMessage = "You Cannot Pick More Than " + maxSTiers + " S-Tier Characters!";
-            matchSession.Notify();
-            return;
-        }
+            if (currentSTiers >= maxSTiers && choosingSTier)
+            {
+                errorMessage = "You Cannot Pick More Than " + maxSTiers + " S-Tier Characters!";
+                matchSession.Notify();
+                return;
+            }
 
-        if (currentSTiers >= 4 && choosingZTier)
-        {
-            errorMessage = "You Cannot Pick A Z-Tier Character With 3 S-Tiers On Your Team!";
-            matchSession.Notify();
-            return;
-        }
+            if (currentSTiers >= 4 && choosingZTier)
+            {
+                errorMessage = "You Cannot Pick A Z-Tier Character With 3 S-Tiers On Your Team!";
+                matchSession.Notify();
+                return;
+            }
 
-        if (currentSTiers > 0 && choosingTakeOver)
-        {
-            errorMessage = "You Cannot Pick A TakeOver Character With S-Tiers On Your Team!";
-            matchSession.Notify();
-            return;
+            if (currentSTiers > 0 && choosingTakeOver)
+            {
+                errorMessage = "You Cannot Pick A TakeOver Character With S-Tiers On Your Team!";
+                matchSession.Notify();
+                return;
+            }
         }
 
         player.Roster.Add(new Character(chosen.Name, chosen.Series, charIdCounter++, chosen.Tier));
