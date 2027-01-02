@@ -22,7 +22,7 @@
         <div class="d-flex justify-content-center mt-5">
             <div class="card bg-dark border-info shadow-glow-info p-5 reveal-card text-center"
                  style="max-width: 600px; width: 100%;">
-                <h1 class="display-4 fw-bold text-info mb-4" style="text-shadow: 0 0 15px rgba(13, 202, 240, 0.4);">CHRISTMAS
+                <h1 class="display-4 fw-bold text-info mb-4" style="text-shadow: 0 0 15px rgba(13, 202, 240, 0.4);">NEW YEAR
                     NUZLOCKE</h1>
                 <button class="btn btn-info btn-lg fw-bold w-100 mb-3 shadow" @onclick="CreateNewRoom">Host New
                     Session
@@ -46,7 +46,7 @@
         <div class="d-flex justify-content-center mt-5">
             <div class="card bg-dark border-secondary p-5 reveal-card text-center"
                  style="max-width: 600px; width: 100%;">
-                <h1 class="display-4 fw-bold text-info mb-4" style="text-shadow: 0 0 15px rgba(13, 202, 240, 0.4);">CHRISTMAS
+                <h1 class="display-4 fw-bold text-info mb-4" style="text-shadow: 0 0 15px rgba(13, 202, 240, 0.4);">NEW YEAR
                     NUZLOCKE</h1>
 
                 <div class="card bg-black border-secondary p-3 mb-4 mx-auto w-75">
@@ -137,7 +137,7 @@
                 @if (isSpinning)
                 {
                     <div class="p-4 border border-warning rounded bg-black">
-                        <div class="gift" style="--open:1.5s" aria-hidden="true"><span class="lid"></span><span class="box"></span></div>
+                        <div class="spin-burst" aria-hidden="true"></div>
                         <h2 class="text-warning slot-machine">@randomNameDisplay</h2>
                         <p class="text-white-50">RANDOMIZING TEAMS...</p>
                     </div>
@@ -191,7 +191,7 @@
         @* --- Bans Button --- *@
 
         <div class="text-center mb-3">
-            <button class="btn btn-sm btn-outline-danger" @onclick="() => showBans = !showBans">🎅 Naughty list
+            <button class="btn btn-sm btn-outline-danger" @onclick="() => showBans = !showBans">🎆 Left in 2026
                 (@matchSession.CurrentBans.Count)
             </button>
             @if (showBans)
@@ -627,7 +627,6 @@
             await Task.Delay(50);
         }
 
-        await Task.Delay(700); // let the gift open
 
         // Randomizes Players And Puts Them In A New List
         List<Player> shuffled = matchSession.UnassignedPlayers.OrderBy(_ => rng.Next()).ToList();
