@@ -32,6 +32,7 @@ namespace NuzlockeTrackerWeb.Components.GameData
         public List<Player> Team2 { get; set; } = new();
         public List<Player> PickingOrder { get; set; } = new();
         public List<string> CurrentBans { get; set; } = new();
+        public bool NoBans { get; set; }
         // ReSharper disable once CollectionNeverUpdated.Global
         public List<MatchResult> MatchHistory { get; set; } = new();
         public int CurrentPickerIndex { get; set; }

@@ -1,4 +1,6 @@
 ﻿@page "/"
+@page "/NoBans"
+@inject NavigationManager PageNav
 @rendermode InteractiveServer
 @using NuzlockeTrackerWeb.Components
 @using NuzlockeTrackerWeb.Components.GameData
@@ -17,6 +19,10 @@
 </div>
 
 <div class="container py-4">
+    @if (matchSession?.NoBans == true)
+    {
+        <p class="text-center text-warning fw-bold">NO BANS MODE</p>
+    }
     @if (matchSession == null)
     {
         <div class="d-flex justify-content-center mt-5">
@@ -24,6 +30,10 @@
                  style="max-width: 600px; width: 100%;">
                 <h1 class="display-4 fw-bold text-info mb-4" style="text-shadow: 0 0 15px rgba(13, 202, 240, 0.4);">NEW YEAR
                     NUZLOCKE</h1>
+                @if (OnNoBansPage)
+                {
+                    <p class="h4 text-warning mb-3">NO BANS MODE</p>
+                }
                 <button class="btn btn-info btn-lg fw-bold w-100 mb-3 shadow" @onclick="CreateNewRoom">Host New
                     Session
                 </button>
@@ -48,6 +58,10 @@
                  style="max-width: 600px; width: 100%;">
                 <h1 class="display-4 fw-bold text-info mb-4" style="text-shadow: 0 0 15px rgba(13, 202, 240, 0.4);">NEW YEAR
                     NUZLOCKE</h1>
+                @if (OnNoBansPage)
+                {
+                    <p class="h4 text-warning mb-3">NO BANS MODE</p>
+                }
 
                 <div class="card bg-black border-secondary p-3 mb-4 mx-auto w-75">
                     <small class="text-white-50">ROOM CODE</small>
@@ -171,7 +185,7 @@
         Player? activePicker = matchSession.PickingOrder.ElementAtOrDefault(matchSession.CurrentPickerIndex);
         bool isMyTurn = activePicker?.ClaimedBySessionId == browserId;
         <div class="row g-3">
-<div class="col-lg-9">
+<div class="@(matchSession.NoBans ? "col-12" : "col-lg-9")">
         <div class="alert alert-info text-center py-3">
             <h4 class="mb-0">Turn: <span class="fw-bold">@(activePicker?.Name ?? "...")</span></h4>
             <small class="text-uppercase">Picking for Team @activePicker?.TeamNumber</small>
@@ -190,6 +204,8 @@
 
         @* --- Bans Button --- *@
 
+        @if (!matchSession.NoBans)
+        {
         <div class="text-center mb-3">
             <button class="btn btn-sm btn-outline-danger" @onclick="() => showBans = !showBans">🎆 Left in 2026
                 (@matchSession.CurrentBans.Count)
@@ -211,6 +227,7 @@
                 </div>
             }
         </div>
+        }
 
         @* --- Character Select By Team --- *@
         <div class="row g-4">
@@ -323,10 +340,13 @@
             </div>
         </div>
 </div>
+@if (!matchSession.NoBans)
+{
 <aside class="col-lg-3 order-first order-lg-last">
     <PersonalBans Players="matchSession.PickingOrder.Distinct()" Banned="matchSession.CurrentBans"
                       CanPick="p => p.ClaimedBySessionId == browserId" OnBanned="matchSession.Notify" />
 </aside>
+}
 </div>
     }
     @*--- Live Match Tracking (Basically When You See What Characters You And Your Opponent Have And You Kill Them To Win) ---*@
@@ -493,6 +513,7 @@
             StateHasChanged();
             matchSession = SessionService.Create();
             matchSession.HostId = browserId;
+            matchSession.NoBans = OnNoBansPage;
             matchSession.OnChange += Refresh;
 
             try
@@ -935,9 +956,17 @@
         }
     }
 
+    private bool OnNoBansPage => PageNav.ToBaseRelativePath(PageNav.Uri).StartsWith("NoBans", StringComparison.OrdinalIgnoreCase);
+
     private void GenerateBans()
     {
         if (matchSession == null) return;
+        if (matchSession.NoBans)
+        {
+            matchSession.CurrentBans = new List<string>();
+            matchSession.Notify();
+            return;
+        }
         var rng = new Random();
         matchSession.CurrentBans = new List<string>(staticBans);
         int banCount = 40;
