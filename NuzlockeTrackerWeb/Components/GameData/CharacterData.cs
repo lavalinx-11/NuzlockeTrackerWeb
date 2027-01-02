@@ -218,6 +218,11 @@ public static class CharacterData
         new Character("GT Goku","Dragon Ball", 212, CharacterTier.TakeOver),
         new Character("Jotaro [LEGACY]","Jojo", 213, CharacterTier.S),
         new Character("Fujitora","One Piece", 214, CharacterTier.S),
-
+        new Character("Dabi","MHA", 215, CharacterTier.S),
+        new Character("Shigaraki","MHA", 216, CharacterTier.S),
+        new Character("Aizawa","MHA", 217, CharacterTier.S),
+        new Character("Overhaul","MHA", 218, CharacterTier.S),
+        new Character("Shantae","Anime?", 219, CharacterTier.S),
+        new Character("Rien","Project Moon", 220, CharacterTier.S),
     };
 }
